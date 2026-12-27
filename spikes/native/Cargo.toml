@@ -1,0 +1,10 @@
+[package]
+name = "aeondj-probe"
+version = "0.0.1"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+cpal = "=0.16.0"
+midir = "=0.10.3"

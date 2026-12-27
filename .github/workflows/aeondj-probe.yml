@@ -1,0 +1,35 @@
+name: AeonDJ hardware feasibility
+on:
+  push:
+    branches: [codex/aeondj-output-spike]
+    paths: ['spikes/native/**', '.github/workflows/aeondj-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: spikes/native
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustc -Vv
+      - run: cargo test
+      - run: cargo build --release
+      - name: Enumerate available audio and MIDI endpoints
+        run: cargo run --release --locked
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aeondj-probe-${{ matrix.os }}
+          path: |
+            spikes/native/target/release/aeondj-probe
+            spikes/native/target/release/aeondj-probe.exe
+            spikes/native/Cargo.lock
+          retention-days: 7
