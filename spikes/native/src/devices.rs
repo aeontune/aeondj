@@ -25,7 +25,7 @@ pub fn silent(indices: &[usize]) -> Result<()> {
             && s.min_sample_rate().0 <= 48000 && s.max_sample_rate().0 >= 48000
         ).ok_or("requires f32 and at least two channels at 48 kHz")?
             .with_sample_rate(SampleRate(48000)).config();
-        let channels = cfg.channels() as usize;
+        let channels = cfg.channels as usize;
         let frames = Arc::new(AtomicUsize::new(0));
         let count = frames.clone();
         let err = failures.clone();

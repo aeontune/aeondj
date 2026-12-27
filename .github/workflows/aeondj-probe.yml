@@ -2,7 +2,7 @@ name: AeonDJ hardware feasibility
 on:
   push:
     branches: [codex/aeondj-output-spike]
-    paths: ['spikes/native/**', '.github/workflows/aeondj-probe.yml']
+    paths: ['spikes/**', '.github/workflows/aeondj-probe.yml']
 permissions:
   contents: read
 jobs:
@@ -52,3 +52,9 @@ jobs:
           for target in aarch64-apple-ios aarch64-linux-android; do
             rustc --edition 2021 --target "$target" --crate-type rlib spikes/native/src/lib.rs -o "libprobe-$target.rlib"
           done
+      - name: Check Cast media tracks and private cue isolation on Linux
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          rustc --edition 2021 spikes/cast/fixture.rs -o fixture
+          python3 spikes/cast/probe.py ./fixture
