@@ -17,7 +17,7 @@ jobs:
       run:
         working-directory: spikes/native
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - run: rustc -Vv
@@ -25,7 +25,13 @@ jobs:
       - run: cargo build --release
       - name: Enumerate available audio and MIDI endpoints
         run: cargo run --release --locked
-      - uses: actions/upload-artifact@v4
+      - name: Test virtual CoreMIDI fader
+        if: runner.os == 'macOS'
+        run: cargo run --release --locked -- loopback
+      - name: Exercise two virtual Core Audio outputs in parallel
+        if: runner.os == 'macOS'
+        run: cargo run --release --locked -- silent 0 1
+      - uses: actions/upload-artifact@v6
         with:
           name: aeondj-probe-${{ matrix.os }}
           path: |
@@ -33,3 +39,16 @@ jobs:
             spikes/native/target/release/aeondj-probe.exe
             spikes/native/Cargo.lock
           retention-days: 7
+  mobile-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: rustup target add aarch64-apple-ios aarch64-linux-android
+      - name: Compile device-independent mixer for mobile CPUs
+        run: |
+          for target in aarch64-apple-ios aarch64-linux-android; do
+            rustc --edition 2021 --target "$target" --crate-type rlib spikes/native/src/lib.rs -o "libprobe-$target.rlib"
+          done

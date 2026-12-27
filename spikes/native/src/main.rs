@@ -1,8 +1,21 @@
+mod devices;
 use cpal::traits::{DeviceTrait, HostTrait};
 use midir::{MidiInput, MidiOutput};
 use std::error::Error;
 
 fn main() -> Result<(), Box<dyn Error>> {
+    let args: Vec<_> = std::env::args().skip(1).collect();
+    match args.first().map(String::as_str) {
+        Some("silent") => {
+            let ids = args[1..].iter().map(|s| s.parse()).collect::<Result<Vec<usize>, _>>()?;
+            return devices::silent(&ids);
+        }
+        Some("listen") => return devices::listen(args.get(1).ok_or("supply a port")?.parse()?),
+        #[cfg(target_os = "macos")]
+        Some("loopback") => return devices::loopback(),
+        Some(_) => return Err("expected silent, listen or macOS loopback".into()),
+        None => (),
+    }
     let host = cpal::default_host();
     println!("Audio host: {:?}", host.id());
     let mut count = 0;
