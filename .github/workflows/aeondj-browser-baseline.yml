@@ -1,0 +1,18 @@
+name: AeonDJ Web Audio reference
+on:
+  push:
+    branches: [codex/aeondj-output-spike]
+    paths: ['experiments/webaudio.cjs', '.github/workflows/aeondj-browser-baseline.yml']
+permissions:
+  contents: read
+jobs:
+  web-audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: npm install --prefix "$RUNNER_TEMP/browser" --no-audit --ignore-scripts --no-save playwright-core@1.56.1
+      - name: Render four channels with and without cue
+        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node experiments/webaudio.cjs
