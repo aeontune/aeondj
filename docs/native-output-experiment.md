@@ -47,3 +47,24 @@ Every segment is inspected. Audio checks compare the marker levels on both decod
 2. **MIDI (#15–17).** Test a controller with physical faders, jog and LEDs. Verify mapping, reconnect and audio routing independently. The single test CC is an artificial mapping.
 3. **Cast (#26, #27).** Use a real receiver and test discovery, live delivery, receiver buffering, A/V offset, explicit audio selection and recovery from network loss. In picture-only mode send no audio. The media probe does not discover devices, implement a Cast sender or use a network.
 4. **Platforms.** The ARM checks compile only the device-independent mixer for iOS and Android. Native I/O adapters, mobile packaging and the UI bridge require separate checks. Test an actual packaged desktop app while resizing, minimizing and rendering a second window before selecting the shell.
+
+## Browser comparison
+
+The separate [Web Audio fixture](../experiments/webaudio.cjs) uses a four-channel OfflineAudioContext with the same gain law and two independent stereo signals. It renders eight seconds twice with PFL on and off, compares every sample of both main channels, checks the monitor pair separately and compares the fade against the analytic curve. To reproduce it with Google Chrome installed, run the following from the repository root in a temporary environment with Node and Playwright Core:
+
+```sh
+node experiments/webaudio.cjs
+```
+
+The [browser workflow](../.github/workflows/aeondj-browser-baseline.yml) installs playwright-core in a temporary directory. This exercises the Web Audio algorithm in Chrome. It cannot certify output device selection, background playback or an Electron build.
+
+## Measurements from the first experiments
+
+| Component | Evidence | Interpretation |
+| --- | --- | --- |
+| [Windows x64](https://github.com/aeontune/aeondj/actions/runs/52109157470/job/161127853513) | Four tests passed. WASAPI returned zero audio outputs. One MIDI output and zero MIDI inputs. | The endpoint discovery code runs. No physical Windows output was exercised. |
+| [macOS ARM64 discovery](https://github.com/aeontune/aeondj/actions/runs/52108728131/job/161126528300) | Apple Virtual Sound Device and Null Audio Device both advertised 48 kHz stereo float output. No MIDI ports. | Enumeration alone cannot prove concurrent playback. |
+| [ARM and media checks](https://github.com/aeontune/aeondj/actions/runs/52109157470/job/161127853155) | ARM64 mixer builds for iOS and Android passed. All eight video-only segments omitted audio. Worst PFL marker was −128.3 dB relative to Master for the two audio modes. The wrong-route control was rejected. | Promising for a shared core and media track selection. No network receiver involved. |
+| [Chrome 159](https://github.com/aeontune/aeondj/actions/runs/52109695603/job/161129566519) | 384,000 frames per channel at 48 kHz. Maximum main difference when toggling PFL was zero. Maximum absolute fade error was below 0.00000007. | Web Audio can also perform this offline mix. Compare real device access before picking the production shell. |
+
+The most informative next comparison is the same physical four-channel controller on both backends. Run the same fader and private cue sequence, capture both stereo pairs, unplug and reconnect the controller, and record any difference in routing, latency or recovery. Keep the two-device test separate because it adds a second clock.
