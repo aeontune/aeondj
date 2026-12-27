@@ -1,0 +1,33 @@
+name: AeonDJ Apple device checks
+on:
+  push:
+    branches: [codex/aeondj-output-spike]
+    paths: ['spikes/native/**', '.github/workflows/aeondj-apple-probe.yml']
+permissions:
+  contents: read
+jobs:
+  apple:
+    runs-on: macos-15
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: spikes/native
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: cargo test
+      - run: cargo run --release --locked
+      - run: cargo run --release --locked -- loopback
+      - run: cargo run --release --locked -- silent 0 1
+      - uses: actions/upload-artifact@v6
+        with:
+          name: aeondj-probe-macos-15
+          path: |
+            spikes/native/target/release/aeondj-probe
+            spikes/native/Cargo.lock
+          retention-days: 7
+      - name: Check iPhone target including CPAL and midir
+        run: |
+          rustup target add aarch64-apple-ios
+          cargo check --locked --target aarch64-apple-ios
