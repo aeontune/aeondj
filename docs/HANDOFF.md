@@ -7,7 +7,10 @@ and keep `main` stable.
 ## Resume in this order
 
 1. **#29 field diagnostic** · Review [draft #32](https://github.com/aeontune/aeondj/pull/32)
-   and the [diagnostic runs](https://github.com/aeontune/aeondj/actions/workflows/aeondj-field-diagnostic.yml).
+   and the [passing locked run](https://github.com/aeontune/aeondj/actions/runs/52224612129) at `c9069bc`.
+   Download [Windows x64](https://github.com/aeontune/aeondj/actions/runs/52224612129/artifacts/18020654997) or
+   [macOS ARM64](https://github.com/aeontune/aeondj/actions/runs/52224612129/artifacts/18020558970). Both artifacts expire
+   on 27 January 2027.
    Run the extracted binary on Apple Silicon and Windows x64, with a second
    Windows run covering console versus Remote Desktop if possible. Request the
    sanitized JSON and text reports from the owner. Check a physical controller
