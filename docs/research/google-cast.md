@@ -50,7 +50,7 @@ Baseline without the native mixer, from the repository root with Python, FFmpeg 
 python3 spikes/cast/probe.py
 ```
 
-The native mixer variant and negative control are documented in [PR #28's experiment](../native-output-experiment.md). Both prior baseline variants create synthetic media.
+The native mixer variant and negative control are documented in [PR #28's experiment](https://github.com/aeontune/aeondj/blob/c3fc938c33a44717d7fa53fe0e92faf3fba8a945/docs/native-output-experiment.md). Both prior baseline variants create synthetic media.
 
 The FFmpeg-generated input variant was reproduced on Linux from probe revision [`c3fc938`](https://github.com/aeontune/aeondj/blob/c3fc938c33a44717d7fa53fe0e92faf3fba8a945/spikes/cast/probe.py) with Python 3.12.14 and FFmpeg 7.1.5. Eight visuals segments were video-only. The nine audio-only and eight combined segments passed, with a worst measured private marker of −113.4 dB relative to Main in both modes. The crossed-route control failed as intended. The observed encoding speeds were 0.81×, 4.34× and 0.75× for visuals, audio-only and combined respectively. These are cloud software encode speeds from one run. A live video configuration needs measured throughput above real time on its target host.
 

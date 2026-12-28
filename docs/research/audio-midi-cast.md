@@ -94,8 +94,13 @@ The [field diagnostic draft](https://github.com/aeontune/aeondj/pull/32) extends
 the experiment at `c3fc938`. The [workflow](https://github.com/aeontune/aeondj/actions/workflows/aeondj-field-diagnostic.yml)
 builds Windows x64 and macOS ARM64 console executables with checksums.
 Use `--json` for read-only enumeration or `--guided` for local endpoint
-selection, silent callback samples and MIDI counts. Compare console and
-redirected Windows runs before assigning physical device compatibility.
+selection, silent callback samples and MIDI counts. The [Windows x64 run](https://github.com/aeontune/aeondj/actions/runs/52224061754/job/161496476846)
+at `13cc185` passed four mixer tests, three diagnostic tests and the extracted
+executable smoke checks. WASAPI exposed no outputs. The run produced the
+[Windows package](https://github.com/aeontune/aeondj/actions/runs/52224061754/artifacts/18021766631).
+The [locked build run](https://github.com/aeontune/aeondj/actions/runs/52224330551)
+targets both Windows x64 and macOS ARM64. Compare console and redirected
+Windows runs before assigning physical device compatibility.
 See the [instructions](https://github.com/aeontune/aeondj/blob/codex/aeondj-field-diagnostic/docs/testing/field-diagnostic.md) and the
 [synthetic remote report](../testing/example-remote-report.json).
 

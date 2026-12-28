@@ -20,7 +20,7 @@ Primary sources: [Tauri process model](https://v2.tauri.app/concept/process-mode
 
 ## Matched desktop trial
 
-The [desktop bridge fixture](../../spikes/desktop/README.md) provides the shared local view and a second canvas workload. Both shells launch the same diagnostic for read-only enumeration. This first step measures process launch and report round-trip only. Packaging and the complete audio/MIDI workload still require native verification.
+The [desktop bridge fixture](https://github.com/aeontune/aeondj/blob/handoff/aeondj-prototypes/spikes/desktop/README.md) provides the shared local view and a second canvas workload. Both shells launch the same diagnostic for read-only enumeration. This first step measures process launch and report round-trip only. Packaging and the complete audio/MIDI workload still require native verification.
 
 Use one Rust child executable and one control view, byte-for-byte identical between the packaged trials on a given operating system. Build on Windows x64 and macOS ARM64, using lockfiles, release builds and checksums for both shell packages and the native helper. Shell A uses a bounded Tauri Rust command adapter. Shell B uses a sandboxed renderer, a narrow preload bridge and a bounded Electron main-process adapter. Neither bridge transports PCM. Initially use the same local pipe protocol so the host is the main measured variable. Benchmark direct embedding separately if it would change the architecture decision.
 

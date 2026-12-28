@@ -18,7 +18,7 @@ Versioned sources identify the selected backends and their constraints. [CPAL pl
 
 ## Reproduce the link probes
 
-The [mobile link workflow](../../.github/workflows/aeondj-mobile-link-probe.yml) checks and links a small library that references the mixer, CPAL and MIDI. The jobs record the toolchain and resolved dependency graph. Each job generates a lockfile and uses it for both check and link. Archive the lockfile with the recorded toolchain when comparing a future run with the first result. The iOS 15 deployment target and Android API 29 linker are probe settings. Product minimums remain open.
+The [mobile link workflow](https://github.com/aeontune/aeondj/blob/handoff/aeondj-prototypes/.github/workflows/aeondj-mobile-link-probe.yml) checks and links a small library that references the mixer, CPAL and MIDI. The jobs record the toolchain and resolved dependency graph. Each job generates a lockfile and uses it for both check and link. Archive the lockfile with the recorded toolchain when comparing a future run with the first result. The iOS 15 deployment target and Android API 29 linker are probe settings. Product minimums remain open.
 
 On a Mac with Xcode selected, run from the repository root:
 

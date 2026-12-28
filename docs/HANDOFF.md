@@ -15,7 +15,8 @@ and keep `main` stable.
 2. **#30 desktop** · The unpublished comparison work is preserved on
    [the prototype handoff branch](https://github.com/aeontune/aeondj/tree/handoff/aeondj-prototypes)
    under `spikes/desktop`. Its first trial compares the same diagnostic
-   binary and second-window load in Tauri and Electron. Start a trial branch
+   binary and second-window load in Tauri and Electron. Rebase the prototype
+   changes onto the final #32 head before testing. Start a trial branch
    matching `codex/aeondj-*` to exercise package CI. Then implement the
    matched playback and MIDI workload defined in the
    [desktop research](research/desktop-hosts.md) before selecting either shell.
