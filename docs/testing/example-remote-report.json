@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "app_version": "0.0.1",
+  "revision": "local-build",
+  "os": "windows",
+  "os_version": null,
+  "cpu_arch": "x86_64",
+  "session": "remote_desktop",
+  "playback_location": "redirected",
+  "audio_backend": "Wasapi",
+  "audio_inventory": "missing",
+  "audio_outputs": [],
+  "audio_test": "missing",
+  "audio_results": [],
+  "midi_input_inventory": "missing",
+  "midi_output_inventory": "missing",
+  "midi_inputs": [],
+  "midi_outputs": [],
+  "midi_test": {
+    "alias": null,
+    "status": "missing",
+    "elapsed_us": 0,
+    "messages": 0
+  }
+}

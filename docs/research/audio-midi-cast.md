@@ -87,3 +87,30 @@ Remove usernames, hostnames, file paths, serial numbers, IP addresses and privat
 > Start with issue #29. Read this research log on main and the current draft PR #28. Use a new branch based on the PR head for the diagnostic changes. The test scripts currently target the experiment branch, so configure CI for the new branch or PR. Keep the existing experiments reproducible. Build and verify the reports and CLI on Windows and macOS with synthetic or virtual fixtures. Include a redacted example for a remote session with no physical device. Open a draft PR against the experiment branch, link the run and record what still needs hardware. Keep the production shell decision open for #30.
 
 A cloud run can exercise build and reporting paths. A physical measurement needs the relevant hardware connected to the machine under test.
+
+## Field diagnostic and architecture follow-up
+
+The [field diagnostic draft](https://github.com/aeontune/aeondj/pull/32) extends
+the experiment at `c3fc938`. The [workflow](https://github.com/aeontune/aeondj/actions/workflows/aeondj-field-diagnostic.yml)
+builds Windows x64 and macOS ARM64 console executables with checksums.
+Use `--json` for read-only enumeration or `--guided` for local endpoint
+selection, silent callback samples and MIDI counts. The [locked field run](https://github.com/aeontune/aeondj/actions/runs/52224612129) at
+`c9069bc` passed mixer and diagnostic tests, release builds, extracted
+executable startup and JSON smoke checks on both platforms. It produced
+[Windows x64](https://github.com/aeontune/aeondj/actions/runs/52224612129/artifacts/18020654997) and
+[macOS ARM64](https://github.com/aeontune/aeondj/actions/runs/52224612129/artifacts/18020558970) artifacts with SHA-256 checksums.
+WASAPI exposed zero outputs and one MIDI output. Core Audio exposed virtual
+outputs. Neither runner exposed a MIDI input. Compare console and redirected
+Windows runs before assigning physical device compatibility.
+See the [instructions](https://github.com/aeontune/aeondj/blob/codex/aeondj-field-diagnostic/docs/testing/field-diagnostic.md) and the
+[synthetic remote report](../testing/example-remote-report.json).
+
+On [the Apple rerun](https://github.com/aeontune/aeondj/actions/runs/52109447011/job/161137311987),
+the iOS ARM64 dependency check passed with the pinned CPAL and midir versions.
+macOS 15 also reported 128/128 ordered virtual MIDI messages and 386,048 and
+386,752 frames from two virtual outputs over roughly eight seconds.
+Physical interface, controller and receiver results remain pending.
+
+The next trials are defined in the [desktop and PWA comparison](desktop-hosts.md),
+[mobile adapter research](mobile-adapters.md), [Cast feasibility](google-cast.md)
+and [physical audio backend procedure](../testing/audio-backend.md).
