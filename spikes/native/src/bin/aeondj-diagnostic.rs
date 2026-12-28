@@ -377,7 +377,7 @@ fn midi_test(input: MidiInput, ports: &[midir::MidiInputPort], index: usize) -> 
     println!("Move a hardware control now. Counting MIDI input for 10 seconds.");
     let start = Instant::now();
     thread::sleep(MIDI_DURATION);
-    let input = connection.close();
+    let (input, ()) = connection.close();
     result.elapsed_us = us(start.elapsed());
     result.messages = count.load(Relaxed);
     result.status = activity(u64::from(input.port_name(port).is_err()), 0, result.messages);
