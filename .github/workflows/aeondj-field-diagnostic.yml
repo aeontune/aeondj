@@ -40,12 +40,6 @@ jobs:
         run: |
           rustup toolchain install 1.93.0 --profile minimal --target "${{ matrix.target }}"
           rustc +1.93.0 -Vv
-      - name: Bootstrap lockfile for the first experimental run
-        run: |
-          if [ ! -f Cargo.lock ]; then
-            cargo +1.93.0 generate-lockfile
-            python -c 'import base64,gzip,pathlib; print("AEONDJ_LOCK=" + base64.b64encode(gzip.compress(pathlib.Path("Cargo.lock").read_bytes())).decode())'
-          fi
       - name: Test and build standalone executable
         run: |
           cargo +1.93.0 test --locked --target "${{ matrix.target }}"
@@ -59,7 +53,9 @@ jobs:
           "./${{ matrix.binary }}" --help
           "./${{ matrix.binary }}"
           "./${{ matrix.binary }}" --json > ci-report.json
-          python - <<'PY'
+          python_command=python3
+          if [ "$RUNNER_OS" = Windows ]; then python_command=python; fi
+          "$python_command" - <<'PY'
           import hashlib, json, os, platform
           from pathlib import Path
           report = json.loads(Path("ci-report.json").read_bytes())
