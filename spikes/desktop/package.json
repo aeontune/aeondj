@@ -1,0 +1,25 @@
+{
+  "name": "aeondj-desktop-host-trial",
+  "version": "0.0.1",
+  "private": true,
+  "description": "AeonDJ packaged desktop host feasibility trial",
+  "author": "AeonDJ contributors",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "stage": "node stage.mjs",
+    "electron:dev": "electron .",
+    "electron:pack": "electron-builder --dir",
+    "tauri:build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1",
+    "electron": "44.13.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.aeontune.dj.electrontrial",
+    "productName": "AeonDJ Electron Trial",
+    "files": ["electron/**", "view/**"],
+    "extraResources": [{ "from": "stage", "to": ".", "filter": ["aeondj-diagnostic", "aeondj-diagnostic.exe"] }]
+  }
+}

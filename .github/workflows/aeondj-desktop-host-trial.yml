@@ -1,0 +1,113 @@
+name: AeonDJ desktop host trial
+
+on:
+  push:
+    branches: ['codex/aeondj-*']
+    paths:
+      - '.github/workflows/aeondj-desktop-host-trial.yml'
+      - 'spikes/desktop/**'
+      - 'spikes/native/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            platform: windows-x64
+          - os: macos-15
+            platform: macos-arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: spikes/desktop
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Record toolchain and resolve build dependencies
+        shell: bash
+        run: |
+          node --version
+          rustc -Vv
+          if test -f package-lock.json; then
+            npm ci
+          else
+            npm install
+          fi
+          for manifest in ../native/Cargo.toml src-tauri/Cargo.toml; do
+            lockfile="$(dirname "$manifest")/Cargo.lock"
+            if ! test -f "$lockfile"; then
+              cargo generate-lockfile --manifest-path "$manifest"
+            fi
+            cargo metadata --format-version 1 --locked --no-deps --manifest-path "$manifest" > /dev/null
+          done
+      - name: Stage shared diagnostic and package Electron
+        shell: bash
+        run: |
+          npm run stage
+          npm run electron:pack
+      - name: Package Windows trial archives
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          npm run tauri:build -- --no-bundle
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $staging = 'trial-packaging'
+          New-Item -ItemType Directory -Force "$staging/tauri", "$staging/evidence"
+          Copy-Item 'src-tauri/target/release/aeondj-tauri-trial.exe' "$staging/tauri"
+          Copy-Item 'stage/aeondj-diagnostic.exe' "$staging/tauri"
+          $hash = (Get-FileHash 'stage/aeondj-diagnostic.exe').Hash
+          if ($hash -ne (Get-FileHash 'dist/win-unpacked/resources/aeondj-diagnostic.exe').Hash) {
+            throw 'Packaged Electron diagnostic differs from the staged Tauri diagnostic'
+          }
+          Copy-Item '../../LICENSE' "$staging/tauri/AeonDJ-LICENSE.txt"
+          Copy-Item '../../LICENSE' 'dist/win-unpacked/AeonDJ-LICENSE.txt'
+          Compress-Archive 'dist/win-unpacked/*' "$staging/evidence/aeondj-electron-trial-windows-x64.zip"
+          Compress-Archive "$staging/tauri/*" "$staging/evidence/aeondj-tauri-trial-windows-x64.zip"
+          Copy-Item 'package-lock.json' "$staging/evidence/package-lock.json"
+          Copy-Item '../native/Cargo.lock' "$staging/evidence/native-Cargo.lock"
+          Copy-Item 'src-tauri/Cargo.lock' "$staging/evidence/tauri-Cargo.lock"
+          Get-ChildItem "$staging/evidence/*.zip" | ForEach-Object {
+            $checksum = (Get-FileHash $_.FullName).Hash.ToLowerInvariant()
+            "$checksum *$($_.Name)"
+          } | Set-Content "$staging/evidence/SHA256SUMS.txt"
+      - name: Package macOS trial archives
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          npm run tauri:build -- --bundles app
+          evidence="$PWD/trial-packaging/evidence"
+          mkdir -p "$evidence" trial-packaging/electron trial-packaging/tauri
+          app_electron='dist/mac-arm64/AeonDJ Electron Trial.app'
+          app_tauri='src-tauri/target/release/bundle/macos/AeonDJ Tauri Trial.app'
+          cmp stage/aeondj-diagnostic "$app_electron/Contents/Resources/aeondj-diagnostic"
+          cmp stage/aeondj-diagnostic "$app_tauri/Contents/MacOS/aeondj-diagnostic"
+          ditto "$app_electron" 'trial-packaging/electron/AeonDJ Electron Trial.app'
+          ditto "$app_tauri" 'trial-packaging/tauri/AeonDJ Tauri Trial.app'
+          cp ../../LICENSE trial-packaging/electron/AeonDJ-LICENSE.txt
+          cp ../../LICENSE trial-packaging/tauri/AeonDJ-LICENSE.txt
+          ditto -c -k --sequesterRsrc trial-packaging/electron "$evidence/aeondj-electron-trial-macos-arm64.zip"
+          ditto -c -k --sequesterRsrc trial-packaging/tauri "$evidence/aeondj-tauri-trial-macos-arm64.zip"
+          cp package-lock.json "$evidence/"
+          cp ../native/Cargo.lock "$evidence/native-Cargo.lock"
+          cp src-tauri/Cargo.lock "$evidence/tauri-Cargo.lock"
+          cd "$evidence"
+          shasum -a 256 ./*.zip > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v6
+        with:
+          name: aeondj-host-trial-${{ matrix.platform }}
+          path: spikes/desktop/trial-packaging/evidence
+          if-no-files-found: error
+          retention-days: 7

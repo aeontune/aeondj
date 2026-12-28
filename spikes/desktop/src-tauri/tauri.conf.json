@@ -1,0 +1,19 @@
+{
+  "productName": "AeonDJ Tauri Trial",
+  "mainBinaryName": "aeondj-tauri-trial",
+  "version": "0.0.1",
+  "identifier": "com.aeontune.dj.tauritrial",
+  "build": { "frontendDist": "../view" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{ "title": "AeonDJ desktop host trial", "width": 800, "height": 560 }],
+    "security": {
+      "capabilities": []
+    }
+  },
+  "bundle": {
+    "active": true,
+    "externalBin": ["binaries/aeondj-diagnostic"],
+    "icon": ["icons/icon.png", "icons/icon.ico", "icons/icon.icns"]
+  }
+}

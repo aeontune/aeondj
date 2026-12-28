@@ -1,0 +1,79 @@
+name: AeonDJ mobile adapter link probe
+on:
+  push:
+    branches: ['codex/aeondj-*']
+    paths:
+      - 'spikes/mobile/**'
+      - 'spikes/native/src/lib.rs'
+      - '.github/workflows/aeondj-mobile-link-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: spikes/mobile
+    env:
+      IPHONEOS_DEPLOYMENT_TARGET: '15.0'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+          rustc -Vv
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          xcrun --sdk iphonesimulator --show-sdk-version
+          rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+          cargo generate-lockfile
+      - name: Check and link device and simulator libraries
+        run: |
+          for target in aarch64-apple-ios aarch64-apple-ios-sim; do
+            cargo check --locked --target "$target"
+            cargo build --locked --release --target "$target"
+            file "target/$target/release/libaeondj_mobile_link_probe.dylib"
+            otool -L "target/$target/release/libaeondj_mobile_link_probe.dylib"
+          done
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: aeondj-ios-link-lockfile
+          path: spikes/mobile/Cargo.lock
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: spikes/mobile
+    env:
+      AEONDJ_NDK_VERSION: '27.3.13750724'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+          rustc -Vv
+          rustup target add aarch64-linux-android
+          sdkmanager --install "ndk;$AEONDJ_NDK_VERSION"
+          linker="$ANDROID_HOME/ndk/$AEONDJ_NDK_VERSION/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang"
+          "$linker" --version
+          printf 'CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=%s\n' "$linker" >> "$GITHUB_ENV"
+          cargo generate-lockfile
+      - name: Check and link ARM64 library at Android API 29
+        run: |
+          cargo check --locked --target aarch64-linux-android
+          cargo build --locked --release --target aarch64-linux-android
+          file target/aarch64-linux-android/release/libaeondj_mobile_link_probe.so
+          readelf -d target/aarch64-linux-android/release/libaeondj_mobile_link_probe.so | tee dynamic-dependencies.txt
+          rg -F "Shared library: [libaaudio.so]" dynamic-dependencies.txt
+          rg -F "Shared library: [libamidi.so]" dynamic-dependencies.txt
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: aeondj-android-link-lockfile
+          path: spikes/mobile/Cargo.lock
