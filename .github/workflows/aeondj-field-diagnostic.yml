@@ -1,0 +1,77 @@
+name: AeonDJ field diagnostic
+on:
+  push:
+    branches: [codex/aeondj-field-diagnostic]
+    paths:
+      - 'spikes/native/**'
+      - '.github/workflows/aeondj-field-diagnostic.yml'
+      - 'docs/testing/field-diagnostic.md'
+permissions:
+  contents: read
+
+jobs:
+  diagnostic:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            target: x86_64-pc-windows-msvc
+            binary: aeondj-diagnostic.exe
+            rustflags: '-C target-feature=+crt-static'
+          - os: macos-15
+            target: aarch64-apple-darwin
+            binary: aeondj-diagnostic
+            rustflags: ''
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      AEONDJ_REVISION: ${{ github.sha }}
+      RUSTFLAGS: ${{ matrix.rustflags }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: spikes/native
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust toolchain
+        run: |
+          rustup toolchain install 1.93.0 --profile minimal --target "${{ matrix.target }}"
+          rustc +1.93.0 -Vv
+      - name: Test and build standalone executable
+        run: |
+          cargo +1.93.0 test --locked --target "${{ matrix.target }}"
+          cargo +1.93.0 build --release --locked --target "${{ matrix.target }}" --bin aeondj-diagnostic
+      - name: Run packaged binary and check report
+        run: |
+          mkdir -p package
+          cp "target/${{ matrix.target }}/release/${{ matrix.binary }}" package/
+          cp ../../LICENSE ../../docs/testing/field-diagnostic.md Cargo.lock package/
+          cd package
+          "./${{ matrix.binary }}" --help
+          "./${{ matrix.binary }}"
+          "./${{ matrix.binary }}" --json > ci-report.json
+          python_command=python3
+          if [ "$RUNNER_OS" = Windows ]; then python_command=python; fi
+          "$python_command" - <<'PY'
+          import hashlib, json, os, platform
+          from pathlib import Path
+          report = json.loads(Path("ci-report.json").read_bytes())
+          assert report["schema_version"] == 1
+          assert report["revision"] == os.environ["AEONDJ_REVISION"]
+          assert report["cpu_arch"] == {"arm64": "aarch64", "amd64": "x86_64", "x86_64": "x86_64"}[platform.machine().lower()]
+          assert report["audio_results"] == []
+          assert report["midi_test"]["messages"] == 0
+          assert all(row["alias"].startswith("audio-out-") for row in report["audio_outputs"])
+          artifact = Path("${{ matrix.binary }}")
+          digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
+          Path("SHA256SUMS.txt").write_text(f"{digest}  {artifact.name}\n", encoding="ascii")
+          PY
+      - uses: actions/upload-artifact@v6
+        with:
+          name: aeondj-diagnostic-${{ matrix.target }}
+          path: spikes/native/package/
+          if-no-files-found: error
+          retention-days: 30
